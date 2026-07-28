@@ -4,7 +4,7 @@
 from PIL import Image
   
 # open method used to open different extension image file
-img = Image.open(r"C:\Users\USER\Documents\GitHub\LBRogue.github.io\Wordle-Solver\v.png") 
+img = Image.open(r"C:\Users\USER\Documents\GitHub\LBRogue.github.io\Wordle-Solver\Untitled.jpg") 
 width,height = img.size
 t1 = 115
 t2 = 160
