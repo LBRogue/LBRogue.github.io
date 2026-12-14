@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Letter Blanks</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px; font-family: system-ui, sans-serif; background: #f4f5f7; color: #1f2933; }
+  main { max-width: 720px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  h1 { margin: 0 0 20px; font-size: 1.5rem; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; }
+  textarea { width: 100%; min-height: 160px; padding: 12px; border: 1px solid #cbd2d9; border-radius: 8px; font: 1rem/1.7 ui-monospace, Consolas, Menlo, monospace; color: inherit; resize: vertical; }
+  #output { background: #f8fafc; }
+  .buttons { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  button { padding: 10px 18px; border: 0; border-radius: 8px; font-size: 1rem; cursor: pointer; background: #2563eb; color: #fff; }
+  button.secondary { background: #e4e7eb; color: #1f2933; }
+</style>
+</head>
+<body>
+<main>
+  <h1>First Letter Blanks</h1>
+
+  <label for="input">Input</label>
+  <textarea id="input" placeholder="Type or paste your text here, e.g. A quick fox jumped"></textarea>
+
+  <label for="output">Output</label>
+  <textarea id="output" readonly placeholder="A q---- f-- j-----"></textarea>
+
+  <div class="buttons">
+    <button id="copy" type="button">Copy output</button>
+    <button id="clear" type="button" class="secondary">Clear</button>
+  </div>
+</main>
+
+<script>
+  const input = document.getElementById('input');
+  const output = document.getElementById('output');
+  const copy = document.getElementById('copy');
+
+  function convert(text) {
+    // A word is a run of letters/numbers, possibly containing apostrophes (don't -> d__'_)
+    return text.normalize('NFC').replace(/[\p{L}\p{M}\p{N}'’]+/gu, word => {
+      if (!/\p{L}/u.test(word)) return word; // leave plain numbers as they are
+      let firstKept = false;
+      return word.replace(/[\p{L}\p{N}]\p{M}*/gu, ch => {
+        if (!firstKept) { firstKept = true; return ch; }
+        return '-';
+      });
+    });
+  }
+
+  input.addEventListener('input', () => { output.value = convert(input.value); });
+
+  copy.addEventListener('click', async () => {
+    if (!output.value) return;
+    try {
+      await navigator.clipboard.writeText(output.value);
+    } catch (e) {
+      output.select();
+      document.execCommand('copy');
+    }
+    copy.textContent = 'Copied!';
+    setTimeout(() => { copy.textContent = 'Copy output'; }, 1500);
+  });
+
+  document.getElementById('clear').addEventListener('click', () => {
+    input.value = '';
+    output.value = '';
+    input.focus();
+  });
+
+  output.value = convert(input.value);
+</script>
+</body>
+</html>
